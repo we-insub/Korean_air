@@ -38,11 +38,11 @@ const markerFields = new Map<string, keyof Pick<AwardDate,
 ]);
 
 /**
- * Parse the observed anonymous one-way calendar DOM for an exact airport pair.
- * The caller must verify that all six UI filters are selected before capture.
+ * Parse the one-way calendar DOM for an exact airport pair.
+ * The caller verifies all six filters and, for the standalone page, its route and month.
  * Unsupported and unobserved states fail closed rather than inventing availability.
  */
-export function parseCalendarHtml(html: string, options: ParseCalendarOptions): AwardCalendar {
+export function parseCalendarHtml(html: string, options: ParseCalendarOptions, layout: 'dialog' | 'page' = 'dialog'): AwardCalendar {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/u.test(options.month) || Number(options.month.slice(0, 4)) < 1000) {
     throw new CalendarParseError('INVALID_MONTH', 'Expected a valid YYYY-MM month.');
   }
@@ -51,30 +51,34 @@ export function parseCalendarHtml(html: string, options: ParseCalendarOptions): 
   }
 
   const $ = load(html);
-  const dialog = $('[role="dialog"][aria-labelledby="modals-travelCalendar-title"]');
-  if (dialog.length !== 1) {
-    throw new CalendarParseError('STRUCTURE_CHANGED', 'Expected exactly one public calendar dialog.');
-  }
-  const title = dialog.find('#modals-travelCalendar-title');
-  if (title.length !== 1) {
-    throw new CalendarParseError('STRUCTURE_CHANGED', 'Calendar route heading is missing or duplicated.');
-  }
-  const routeCodes = normalize(title.text()).match(/\b[A-Z]{3}\b/gu) ?? [];
-  if (routeCodes.length !== 2 || routeCodes[0] !== options.origin || routeCodes[1] !== options.destination) {
-    throw new CalendarParseError('ROUTE_MISMATCH', 'Calendar heading does not match the requested route and direction.');
-  }
-
-  const monthButton = dialog.find('#travelCalendarListBtn');
-  if (monthButton.length !== 1) {
-    throw new CalendarParseError('STRUCTURE_CHANGED', 'Calendar month selector is missing or duplicated.');
-  }
-  const displayedMonth = /^(\d{4})년 (\d{1,2})월$/u.exec(normalize(monthButton.text()));
   const [year, month] = options.month.split('-').map(Number) as [number, number];
-  if (!displayedMonth || Number(displayedMonth[1]) !== year || Number(displayedMonth[2]) !== month) {
-    throw new CalendarParseError('MONTH_MISMATCH', 'Displayed calendar month does not match the requested month.');
+  const standalone = layout === 'page';
+  const dialog = $('[role="dialog"][aria-labelledby="modals-travelCalendar-title"]');
+  if (!standalone) {
+    if (dialog.length !== 1) {
+      throw new CalendarParseError('STRUCTURE_CHANGED', 'Expected exactly one public calendar dialog.');
+    }
+    const title = dialog.find('#modals-travelCalendar-title');
+    if (title.length !== 1) {
+      throw new CalendarParseError('STRUCTURE_CHANGED', 'Calendar route heading is missing or duplicated.');
+    }
+    const routeCodes = normalize(title.text()).match(/\b[A-Z]{3}\b/gu) ?? [];
+    if (routeCodes.length !== 2 || routeCodes[0] !== options.origin || routeCodes[1] !== options.destination) {
+      throw new CalendarParseError('ROUTE_MISMATCH', 'Calendar heading does not match the requested route and direction.');
+    }
+    const monthButton = dialog.find('#travelCalendarListBtn');
+    if (monthButton.length !== 1) {
+      throw new CalendarParseError('STRUCTURE_CHANGED', 'Calendar month selector is missing or duplicated.');
+    }
+    const displayedMonth = /^(\d{4})년 (\d{1,2})월$/u.exec(normalize(monthButton.text()));
+    if (!displayedMonth || Number(displayedMonth[1]) !== year || Number(displayedMonth[2]) !== month) {
+      throw new CalendarParseError('MONTH_MISMATCH', 'Displayed calendar month does not match the requested month.');
+    }
   }
 
-  const tables = dialog.find('#bonusCalendarTableWrapEl table.bonus-calendar__table');
+  const tables = standalone
+    ? $('#bonusCalendarTableWrapEl table.ui-flexible-date__table')
+    : dialog.find('#bonusCalendarTableWrapEl table.bonus-calendar__table');
   if (tables.length !== 1 || tables.find('tbody').length !== 1) {
     throw new CalendarParseError('STRUCTURE_CHANGED', 'Expected exactly one calendar table and body.');
   }
@@ -102,30 +106,51 @@ export function parseCalendarHtml(html: string, options: ParseCalendarOptions): 
     }
     seenDays.add(day);
 
-    const dayLabel = cell.find('.bonus-calendar__day > span[aria-hidden="true"]');
-    if (dayLabel.length !== 1 || normalize(dayLabel.text()) !== String(day)) {
+    const dayLabel = cell.find(standalone
+      ? '.ui-flexible-date__cell-date[aria-hidden="true"]'
+      : '.bonus-calendar__day > span[aria-hidden="true"]');
+    const dayText = normalize(dayLabel.text());
+    if (dayLabel.length !== 1 || (dayText !== String(day) && !(standalone && dayText === String(day).padStart(2, '0')))) {
       throw new CalendarParseError('INVALID_DAY', `Day ${day} does not match its displayed date.`);
     }
 
-    const icons = cell.find('.bonus-calendar__icons');
-    const markerElements = icons.find('li');
+    const icons = cell.find(standalone ? '.ui-flexible-date__icon-group' : '.bonus-calendar__icons');
+    const markerElements = icons.find('li').filter((_, marker) => {
+      if (!standalone) return true;
+      const item = $(marker);
+      // The standalone calendar renders empty list items as icon placeholders.
+      return item.children().length > 0 || normalize(item.text()) !== '';
+    });
     if (icons.length > 1) {
       throw new CalendarParseError('STRUCTURE_CHANGED', `Day ${day} has multiple marker containers.`);
     }
-    // Exact no-seat day-cell structure observed in ICN→CDG November 2026.
-    // Empty cells and the separately listed no-flight legend remain unsupported.
-    const noSeat = cell.find('.bonus-calendar__day > span.ux-class-icon.-no-seat.-gray');
-    const verifiedNoSeat = noSeat.length === 1 && normalize(noSeat.text()) === '좌석 없음';
-    if (noSeat.length > 0 && (!verifiedNoSeat || markerElements.length > 0)) {
-      throw new CalendarParseError('STRUCTURE_CHANGED', `Day ${day} has inconsistent no-seat and availability markers.`);
+    const noSeat = cell.find(standalone
+      ? '.ui-flexible-date__icon-box > kds-icon[type="-no-seat-disabled"] + span._hidden'
+      : '.bonus-calendar__day > span.ux-class-icon.-no-seat.-gray');
+    const noFlight = standalone
+      ? cell.find('.ui-flexible-date__icon-box > kds-icon[type="-disabled"] + span._hidden')
+      : $();
+    const unavailableIcons = standalone
+      ? cell.find('.ui-flexible-date__icon-box > kds-icon[type="-no-seat-disabled"], .ui-flexible-date__icon-box > kds-icon[type="-disabled"]')
+      : $();
+    const disabled = cell.attr('aria-disabled') === 'true';
+    const unavailableCell = standalone && (cell.hasClass('-no-seat') || cell.hasClass('-disabled') || disabled);
+    const verifiedNoSeat = noSeat.length === 1 && normalize(noSeat.text()) === '좌석 없음'
+      && (!standalone || (cell.hasClass('-no-seat') && !cell.hasClass('-disabled') && disabled));
+    const verifiedNoFlight = noFlight.length === 1 && normalize(noFlight.text()) === '운항편 없음'
+      && cell.hasClass('-disabled') && !cell.hasClass('-no-seat') && disabled;
+    const verifiedUnavailable = (verifiedNoSeat && noFlight.length === 0) || (verifiedNoFlight && noSeat.length === 0);
+    if ((noSeat.length > 0 || noFlight.length > 0 || unavailableCell || unavailableIcons.length > 0)
+      && (!verifiedUnavailable || markerElements.length > 0 || (standalone && unavailableIcons.length !== 1))) {
+      throw new CalendarParseError('STRUCTURE_CHANGED', `Day ${day} has inconsistent availability markers.`);
     }
-    if (markerElements.length === 0 && !verifiedNoSeat) {
+    if (markerElements.length === 0 && !verifiedUnavailable) {
       throw new CalendarParseError('EMPTY_UNVERIFIED_STATE', `Day ${day} has no verified availability markers; unavailable-day DOM has not been observed.`);
     }
 
     const date: AwardDate = {
       date: `${options.month}-${String(day).padStart(2, '0')}`,
-      operatingStatus: 'OPERATED',
+      operatingStatus: verifiedNoFlight ? 'NOT_OPERATED' : 'OPERATED',
       availabilityType: 'PUBLIC_INDICATOR',
       availableSeatCount: null,
       economyAward: false,

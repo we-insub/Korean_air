@@ -19,25 +19,30 @@
   <div class="shell">
     <header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true">↗</span> 마일리지로 떠나는 날</div><span class="local-tag">개인용 조회</span></header>
     <main>
-      <section class="intro"><div><p class="eyebrow">항공사 마일리지 항공권</p><h1>마일리지로 떠날 날을 찾아보세요</h1><p>지원되는 프로그램의 보너스 좌석 정보를 한눈에 확인해 보세요.</p></div><div class="intro-note">대한항공 공개 달력은 로그인 없이 조회할 수 있어요.<br>내 컴퓨터에서 쓰는 개인용 조회 도구예요.</div></section>
+      <section class="intro"><div><p class="eyebrow">항공사 마일리지 항공권</p><h1>마일리지로 떠날 날을 찾아보세요</h1><p>지원되는 프로그램의 보너스 좌석 정보를 한눈에 확인해 보세요.</p></div><div class="intro-note">내 컴퓨터에서 쓰는 개인용 조회 도구예요.</div></section>
       <section class="panel search-panel" aria-label="조회 조건">
         <form id="search-form">
-          <div class="program-row"><label class="field"><span class="field-label">마일리지 프로그램</span><select id="program" name="program"><option value="korean-air" selected>대한항공 스카이패스</option><option value="sas-eurobonus">SAS 유로보너스</option><option value="asiana-club">아시아나클럽</option><option value="skyteam">스카이팀 · 대한항공 마일리지</option><option value="star-alliance">스타얼라이언스 · 아시아나 마일리지</option></select></label><p class="program-hint" id="program-hint">대한항공 공개 보너스 좌석 달력을 로그인 없이 조회합니다.</p></div>
-          <div style="margin-bottom:20px"><div id="account-actions" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="provider-link" id="open-account-button" style="margin-top:0;border:0">대한항공 로그인·예약 열기 ↗</button> <button type="button" class="provider-link" id="confirm-account-button" style="margin-top:0;border:0">로그인 완료·확인</button><button id="award-cancel" class="provider-link" type="button" style="margin-top:0;border:0" hidden disabled>조회 중단</button></div><p class="program-hint" style="margin:8px 0 0" id="account-note">조회용 Chrome에서 로그인합니다. 공개 좌석 달력 조회에는 로그인이 필요 없습니다.</p><p class="program-hint" id="account-status" role="status" aria-live="polite" style="margin:8px 0 0"></p></div>
+          <div class="program-row"><label class="field"><span class="field-label">마일리지 프로그램</span><select id="program" name="program"><option value="korean-air" selected>대한항공 스카이패스</option><option value="sas-eurobonus">SAS 유로보너스</option><option value="asiana-club">아시아나클럽</option><option value="skyteam">스카이팀 · 대한항공 마일리지</option><option value="star-alliance">스타얼라이언스 · 아시아나 마일리지</option></select></label><p class="program-hint" id="program-hint">대한항공 보너스 좌석 달력을 월별로 조회합니다.</p></div>
+          <div style="margin-bottom:20px"><div id="account-actions" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="provider-link" id="open-account-button" style="margin-top:0;border:0">대한항공 로그인·예약 열기 ↗</button> <button type="button" class="provider-link" id="confirm-account-button" style="margin-top:0;border:0">로그인 완료·확인</button><button id="award-cancel" class="provider-link" type="button" style="margin-top:0;border:0" hidden disabled>조회 중단</button></div><p class="program-hint" style="margin:8px 0 0" id="account-note">조회용 Chrome에서 대한항공에 로그인한 뒤 좌석을 조회해 주세요.</p><p class="program-hint" id="account-status" role="status" aria-live="polite" style="margin:8px 0 0"></p></div>
           <div id="korean-search-controls">
           <div class="form-top"><fieldset class="trip-options"><legend class="sr-only">여정 종류</legend><label><input type="radio" name="tripType" value="ONE_WAY" checked><span>편도</span></label><label><input type="radio" name="tripType" value="ROUND_TRIP"><span>왕복</span></label></fieldset><span class="form-hint">조건을 바꾸면 저장된 결과를 보여드려요.</span></div>
           <div class="search-grid">
             <div class="field airport-field origin-field"><label class="field-label" for="origin">출발 공항</label><div class="airport-combobox" id="origin-combobox"><div class="airport-input-wrap"><input class="airport-input" id="origin" name="origin" value="ICN" maxlength="100" placeholder="도시명 또는 공항 코드" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="origin-options" autocomplete="off" spellcheck="false" required aria-describedby="airport-hint route-note"><button class="airport-toggle" id="origin-toggle" type="button" tabindex="-1" aria-label="출발 공항 목록 열기" aria-controls="origin-options" aria-expanded="false">⌄</button></div><div class="airport-popup" id="origin-popup" hidden><p class="airport-option-count" id="origin-option-count"></p><ul class="airport-options" id="origin-options" role="listbox" aria-label="출발 공항 목록"></ul></div></div></div>
             <button class="swap" type="button" id="swap" aria-label="출발 공항과 도착 공항 바꾸기">⇄</button>
-            <div class="field airport-field destination-field"><label class="field-label" for="destination">도착 공항</label><div class="airport-combobox" id="destination-combobox"><div class="airport-input-wrap"><input class="airport-input" id="destination" name="destination" value="SIN" maxlength="100" placeholder="도시명 또는 공항 코드" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-options" autocomplete="off" spellcheck="false" required aria-describedby="airport-hint route-note"><button class="airport-toggle" id="destination-toggle" type="button" tabindex="-1" aria-label="도착 공항 목록 열기" aria-controls="destination-options" aria-expanded="false">⌄</button></div><div class="airport-popup" id="destination-popup" hidden><p class="airport-option-count" id="destination-option-count"></p><ul class="airport-options" id="destination-options" role="listbox" aria-label="도착 공항 목록"></ul></div></div></div>
+            <div class="field airport-field destination-field"><label class="field-label" for="destination">도착 공항</label><div class="airport-combobox" id="destination-combobox"><div class="airport-input-wrap"><input class="airport-input" id="destination" name="destination" value="ZRH" maxlength="100" placeholder="도시명 또는 공항 코드" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-options" autocomplete="off" spellcheck="false" required aria-describedby="airport-hint route-note"><button class="airport-toggle" id="destination-toggle" type="button" tabindex="-1" aria-label="도착 공항 목록 열기" aria-controls="destination-options" aria-expanded="false">⌄</button></div><div class="airport-popup" id="destination-popup" hidden><p class="airport-option-count" id="destination-option-count"></p><ul class="airport-options" id="destination-options" role="listbox" aria-label="도착 공항 목록"></ul></div></div></div>
             <label class="field month-field"><span class="field-label" id="month-label">가는 달</span><select id="month" name="month" required aria-describedby="month-range"><option value="">조회할 달을 불러오는 중…</option></select></label>
-            <label class="field cabin-field"><span class="field-label">좌석 등급</span><select name="cabin" id="cabin" aria-describedby="cabin-hint"><option value="all">전체</option><option value="economy">일반석</option><option value="premium">프리미엄석</option><option value="prestige" selected>비즈니스(프레스티지석)</option><option value="first" disabled>일등석(아직 조회할 수 없어요)</option></select></label>
+            <label class="field cabin-field"><span class="field-label">좌석 등급</span><select name="cabin" id="cabin" aria-describedby="cabin-hint"><option value="all">전체</option><option value="economy" selected>일반석</option><option value="premium">프리미엄석</option><option value="prestige">비즈니스(프레스티지석)</option><option value="first" disabled>일등석(아직 조회할 수 없어요)</option></select></label>
             <button class="primary" id="search-button" type="submit" disabled><svg id="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span id="button-text">마일리지 좌석 조회</span></button>
           </div>
           <div class="return-fields" id="return-fields" hidden><label class="field"><span class="field-label">오는 달</span><select name="returnMonth" id="return-month" aria-describedby="month-range"><option value="">조회할 달을 불러오는 중…</option></select></label><label class="field"><span class="field-label">최소 여행 기간(일)</span><input type="number" id="stay-days" name="minStayDays" value="1" min="0" max="365" step="1"></label><p>가는 날에서 입력한 일수 이상 지난 오는 날을 보여드려요.<br>두 항공편의 출발일을 기준으로 계산해요.</p></div>
           <p id="route-note" class="route-note" role="status" aria-live="polite">공항 목록을 불러오고 있어요. 공항 코드는 바로 입력할 수 있어요.</p><span id="routes-source" class="routes-source"></span>
           <p id="month-range" class="month-range-hint">조회 가능한 기간을 확인하고 있어요.</p>
           <div class="form-bottom"><p id="airport-hint">도시명·공항 코드로 검색하거나 ⌄를 눌러 목록에서 골라 주세요. 목록에 없는 공항은 영문 코드 세 글자로 입력할 수 있어요.</p><p id="cabin-hint">마일리지로 예약하는 좌석만 보여드려요. 좌석 승급은 제외했어요.</p></div>
+          <div style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:16px">
+            <button type="button" class="provider-link" id="save-search-defaults" style="margin-top:0;border:0" disabled>현재 노선·좌석 등급을 기본값으로 저장</button>
+            <button type="button" class="swap" id="reset-search-defaults" style="width:auto;padding:0 12px;font-size:13px;color:var(--blue)" hidden>기본값 초기화</button>
+            <span class="program-hint" id="search-defaults-status" role="status"></span>
+          </div>
           </div>
           <section class="provider-info" id="provider-info" hidden aria-labelledby="provider-info-title"><h2 id="provider-info-title"></h2><p id="provider-info-description"></p><p class="provider-note" id="provider-info-note"></p><a id="provider-link" class="provider-link" target="_blank" rel="noopener noreferrer"></a></section>
         </form>
@@ -65,21 +70,22 @@
       <section aria-labelledby="results-title" id="results-area" aria-busy="false">
         <div class="results-header"><div><h2 id="results-title">마일리지 좌석 조회 결과</h2><p id="results-description">원하는 노선과 월을 선택한 뒤 조회해 주세요.</p></div><a class="source-link official-link" href="https://www.koreanair.com/booking/book-and-manage/award-seat-availability" target="_blank" rel="noopener noreferrer">대한항공 홈페이지 ↗</a></div>
         <div id="results"><div class="panel empty"><div class="empty-icon" aria-hidden="true">▦</div><strong>이전에 조회한 결과를 불러오고 있어요.</strong><p>최근 조회한 결과가 있으면 다시 사용할 수 있어요.</p></div></div>
-        <div class="journey" id="journey" hidden><div><small>선택한 날짜</small><strong id="journey-text"></strong></div><div class="journey-action"><button id="open-airline-button" type="button" disabled aria-describedby="handoff-hint handoff-status">선택한 날짜로 대한항공 열기 ↗</button><p id="handoff-hint" class="handoff-hint">Chrome에서 선택한 조건을 자동으로 입력해요.</p><p id="handoff-status" class="handoff-status" role="status" aria-live="polite"></p></div></div>
+        <div class="journey" id="journey" hidden><div><small>선택한 날짜</small><strong id="journey-text"></strong></div><div class="journey-action"><button id="open-airline-button" type="button" disabled aria-describedby="handoff-hint handoff-status">선택한 날짜로 대한항공 열기 ↗</button><p id="handoff-hint" class="handoff-hint">새 달력에서는 위의 대한항공 홈페이지를 열어 노선과 날짜를 직접 선택해 주세요.</p><p id="handoff-status" class="handoff-status" role="status" aria-live="polite"></p></div></div>
       </section>
     </main>
-    <footer class="footer"><p id="footer-note">대한항공이 공개한 좌석 현황을 보여드려요. 실제 예약 가능 여부와 잔여 좌석은 대한항공에서 확인해 주세요.<br>선택한 날짜로 열면 새 Chrome 창에 조건을 입력해 드려요. 실제 예약은 대한항공에서 진행해 주세요.</p><p class="footer-brand">내 컴퓨터에서 쓰는 개인용 조회</p></footer>
+    <footer class="footer"><p id="footer-note">대한항공이 공개한 좌석 현황을 보여드려요. 실제 예약 가능 여부와 잔여 좌석은 대한항공에서 확인해 주세요.<br>대한항공 공식 달력에서 노선과 날짜를 직접 확인할 수 있어요. 실제 예약은 대한항공에서 진행해 주세요.</p><p class="footer-brand">내 컴퓨터에서 쓰는 개인용 조회</p></footer>
   </div>
-  <datalist id="airports"><option value="ICN">서울/인천</option><option value="GMP">서울/김포</option><option value="PUS">부산/김해</option><option value="CJU">제주</option><option value="SIN">싱가포르</option><option value="JFK">뉴욕/존 F. 케네디</option><option value="LAX">로스앤젤레스</option><option value="SFO">샌프란시스코</option><option value="SEA">시애틀</option><option value="HNL">호놀룰루</option><option value="NRT">도쿄/나리타</option><option value="HND">도쿄/하네다</option><option value="KIX">오사카/간사이</option><option value="FUK">후쿠오카</option><option value="CTS">삿포로/신치토세</option><option value="CDG">파리/샤를 드골</option><option value="LHR">런던/히스로</option><option value="FCO">로마/피우미치노</option><option value="FRA">프랑크푸르트</option><option value="AMS">암스테르담</option><option value="SYD">시드니</option><option value="BNE">브리즈번</option><option value="AKL">오클랜드</option><option value="BKK">방콕/수완나품</option><option value="HKG">홍콩</option><option value="TPE">타이베이/타오위안</option><option value="DPS">덴파사르/발리</option><option value="SGN">호찌민</option><option value="HAN">하노이</option><option value="DAD">다낭</option><option value="MNL">마닐라</option><option value="CEB">세부</option></datalist>
+  <datalist id="airports"><option value="ICN">서울/인천</option><option value="GMP">서울/김포</option><option value="PUS">부산/김해</option><option value="CJU">제주</option><option value="ZRH">취리히</option><option value="SIN">싱가포르</option><option value="JFK">뉴욕/존 F. 케네디</option><option value="LAX">로스앤젤레스</option><option value="SFO">샌프란시스코</option><option value="SEA">시애틀</option><option value="HNL">호놀룰루</option><option value="NRT">도쿄/나리타</option><option value="HND">도쿄/하네다</option><option value="KIX">오사카/간사이</option><option value="FUK">후쿠오카</option><option value="CTS">삿포로/신치토세</option><option value="CDG">파리/샤를 드골</option><option value="LHR">런던/히스로</option><option value="FCO">로마/피우미치노</option><option value="FRA">프랑크푸르트</option><option value="AMS">암스테르담</option><option value="SYD">시드니</option><option value="BNE">브리즈번</option><option value="AKL">오클랜드</option><option value="BKK">방콕/수완나품</option><option value="HKG">홍콩</option><option value="TPE">타이베이/타오위안</option><option value="DPS">덴파사르/발리</option><option value="SGN">호찌민</option><option value="HAN">하노이</option><option value="DAD">다낭</option><option value="MNL">마닐라</option><option value="CEB">세부</option></datalist>
   <script>
     'use strict';
     const $ = (id) => document.getElementById(id);
     const form = $('search-form');
     const fields = {program:$('program'), origin:$('origin'), destination:$('destination'), month:$('month'), returnMonth:$('return-month'), cabin:$('cabin')};
+    const searchDefaultsKey = 'korean-air.search-defaults';
     const cabinNames = {all:'전체 등급', economy:'일반석', premium:'프리미엄석', prestige:'프레스티지석'};
     const cabinKeys = {economy:'economyAward', premium:'premiumAward', prestige:'prestigeAward'};
     const providers = {
-      'korean-air': {name:'대한항공 스카이패스', hint:'대한항공 공개 보너스 좌석 달력을 로그인 없이 조회합니다.'},
+      'korean-air': {name:'대한항공 스카이패스', hint:'대한항공 보너스 좌석 달력을 월별로 조회합니다.'},
       'sas-eurobonus': {name:'SAS 유로보너스', hint:'SAS 공식 사이트에서 보너스 항공권과 제휴 항공사 좌석을 확인합니다.', description:'SAS 유로보너스 보너스 항공권은 SAS 공식 조회·예약 경로에서 확인해 주세요.', note:'사용자가 로그인한 조회용 Chrome에서 검색하고 결과를 이 컴퓨터에 저장합니다.', url:'https://www.flysas.com/en/eurobonus/points/use/partner-award-flights/', action:'SAS 공식 안내 열기 ↗'},
       'asiana-club': {name:'아시아나클럽', hint:'아시아나 공개 마일리지 좌석 달력을 월별로 조회합니다.', description:'아시아나클럽 마일리지 항공권의 실제 좌석은 아시아나 공식 조회·예약 경로에서 확인해 주세요.', note:'공개 현황에 표시된 일반석·비즈니스 보너스 좌석을 가져옵니다.', url:'https://flyasiana.com/I/KR/KO/MileageSeatSearch.do', action:'아시아나 좌석 조회 열기 ↗'},
       'star-alliance': {name:'스타얼라이언스 제휴 보너스', hint:'아시아나클럽 마일리지로 스타얼라이언스 항공편을 확인합니다.', description:'아시아나 공식 사이트에서 로그인한 뒤 스타얼라이언스 탭을 선택해 주세요.', note:'아시아나 로그인 후 공식 검색 결과를 날짜별로 가져옵니다.', url:'https://flyasiana.com/C/KR/KO/contents/book-online?tabId=mileage', action:'아시아나 스타얼라이언스 예약 경로 열기 ↗'},
@@ -104,10 +110,10 @@
       $('results-area').hidden = !koreanAir;
       $('program-hint').textContent = provider.hint;
       $('open-account-button').textContent = ({'korean-air':'대한항공 로그인·예약 열기 ↗','sas-eurobonus':'SAS 로그인·예약 열기 ↗','asiana-club':'아시아나 좌석 조회 열기 ↗',skyteam:'대한항공 로그인·스카이팀 예약 열기 ↗','star-alliance':'아시아나 로그인·예약 경로 열기 ↗'})[fields.program.value];
-      $('account-note').textContent = koreanAir ? '대한항공과 스카이팀은 같은 조회용 Chrome의 로그인을 공유합니다. 공개 달력 조회에는 로그인이 필요 없습니다.' : '조회용 Chrome에서 로그인한 뒤 아래에서 월별 좌석을 검색합니다. 아시아나 공개 달력은 로그인 없이 조회합니다.';
+      $('account-note').textContent = koreanAir ? '조회용 Chrome에서 대한항공에 로그인한 뒤 좌석을 조회해 주세요. 대한항공과 스카이팀은 이 창의 로그인 상태를 공유합니다.' : '조회용 Chrome에서 로그인한 뒤 아래에서 월별 좌석을 검색합니다. 아시아나 공개 달력은 로그인 없이 조회합니다.';
       $('account-status').textContent = '';
       const footer = $('footer-note');
-      footer.replaceChildren(node('span',null,koreanAir ? '대한항공이 공개한 좌석 현황을 보여드려요. 실제 예약 가능 여부와 잔여 좌석은 대한항공에서 확인해 주세요.' : '선택한 조건으로 조회한 결과입니다. 조회 실패와 좌석 표시 없음을 구분해 주세요.'),node('br'),node('span',null,koreanAir ? '선택한 날짜로 열면 새 Chrome 창에 조건을 입력해 드려요. 실제 예약은 대한항공에서 진행해 주세요.' : '실제 예약 가능 여부는 공식 조회·예약 경로에서 확인해 주세요.'));
+      footer.replaceChildren(node('span',null,koreanAir ? '대한항공이 공개한 좌석 현황을 보여드려요. 실제 예약 가능 여부와 잔여 좌석은 대한항공에서 확인해 주세요.' : '선택한 조건으로 조회한 결과입니다. 조회 실패와 좌석 표시 없음을 구분해 주세요.'),node('br'),node('span',null,koreanAir ? '대한항공 공식 달력에서 노선과 날짜를 직접 확인할 수 있어요. 실제 예약은 대한항공에서 진행해 주세요.' : '실제 예약 가능 여부는 공식 조회·예약 경로에서 확인해 주세요.'));
       if(fields.program.value === 'sas-eurobonus') {
         $('program-hint').textContent = 'SAS 조회용 Chrome에서 선택한 노선·기간을 순서대로 조회해요.';
         $('account-note').textContent = 'SAS 조회용 창에서 한 번 로그인하면 이 컴퓨터에서 유지돼요. 성인 1명 기준이며, 왕복은 가는 편과 오는 편을 각각 검색해요.';
@@ -130,6 +136,25 @@
     }
     function tripType() { return form.elements.tripType.value; }
     function params() { return {origin:airportValue('origin'), destination:airportValue('destination'), month:fields.month.value, returnMonth:fields.returnMonth.value, cabin:fields.cabin.value, tripType:tripType()}; }
+    function validAirportPair({origin,destination}) {
+      const airportCode = /^[A-Z]{3}$/;
+      return typeof origin === 'string' && typeof destination === 'string'
+        && airportCode.test(origin) && airportCode.test(destination) && origin !== destination;
+    }
+    function validSearchDefaults(value) {
+      return !!value && validAirportPair(value) && typeof value.cabin === 'string' && Object.hasOwn(cabinNames,value.cabin);
+    }
+    function storedSearchDefaults() {
+      try {
+        const value = JSON.parse(localStorage.getItem(searchDefaultsKey));
+        return validSearchDefaults(value) ? value : null;
+      } catch { return null; }
+    }
+    function applySearchDefaults({origin,destination,cabin}) {
+      writeAirport('origin',origin);
+      writeAirport('destination',destination);
+      fields.cabin.value = cabin;
+    }
     function normalizedAirportText(value) { return value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/[\s/()·.,-]+/g,''); }
     function airportLabel(code) { return airportNames[code] ? airportNames[code] + ' (' + code + ')' : code; }
     function airportCandidates(kind) {
@@ -239,7 +264,7 @@
       } catch { routeCatalogFailed = true; updateRouteNote(); }
     }
     function allowedMonth(value) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) && value >= config?.minMonth && value <= config?.maxMonth; }
-    function valid(p) { return /^[A-Z]{3}$/.test(p.origin) && /^[A-Z]{3}$/.test(p.destination) && p.origin !== p.destination && allowedMonth(p.month) && (p.tripType !== 'ROUND_TRIP' || (allowedMonth(p.returnMonth) && p.returnMonth >= p.month)); }
+    function valid(p) { return validAirportPair(p) && allowedMonth(p.month) && (p.tripType !== 'ROUND_TRIP' || (allowedMonth(p.returnMonth) && p.returnMonth >= p.month)); }
     function dateObject(value) { if(!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null; const d = new Date(value + 'T12:00:00+09:00'); return Number.isNaN(d.getTime()) ? null : d; }
     function prettyDate(value) { const d = dateObject(value); return d ? new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(d) : value; }
     function monthName(value) { const [y,m] = (value || '').split('-'); return y && m ? y + '년 ' + Number(m) + '월' : '조회할 달'; }
@@ -270,6 +295,8 @@
       if(working) for(const kind of ['origin','destination']) closeAirport(kind);
       for(const el of form.querySelectorAll('input,select,button:not(#award-cancel)')) el.disabled = working;
       $('search-button').disabled = working || !config;
+      $('save-search-defaults').disabled = working || !config;
+      $('reset-search-defaults').disabled = working || !config;
       for(const card of document.querySelectorAll('.date-card')) card.disabled = working;
       $('open-airline-button').disabled = working || !handoffReady();
       $('open-airline-button').textContent = handoffBusy ? '대한항공에 선택한 조건을 입력하고 있어요…' : '선택한 날짜로 대한항공 열기 ↗';
@@ -456,12 +483,41 @@
       writeAirport('origin',destination); writeAirport('destination',origin); closeAirport('origin'); closeAirport('destination');
       updateRouteNote(); scheduleCache();
     });
+    $('save-search-defaults').addEventListener('click',() => {
+      const {origin,destination,cabin} = params();
+      const defaults = {origin,destination,cabin};
+      const status = $('search-defaults-status');
+      if(!validSearchDefaults(defaults)) {
+        status.textContent = '서로 다른 출발·도착 공항과 좌석 등급을 선택해 주세요.';
+        return;
+      }
+      try {
+        localStorage.setItem(searchDefaultsKey,JSON.stringify(defaults));
+        $('reset-search-defaults').hidden = false;
+        status.textContent = '이 브라우저에 기본값을 저장했어요. ' + origin + ' → ' + destination + ' · ' + cabinNames[cabin];
+      } catch { status.textContent = '브라우저에 기본값을 저장하지 못했어요.'; }
+    });
+    $('reset-search-defaults').addEventListener('click',() => {
+      const status = $('search-defaults-status');
+      try { localStorage.removeItem(searchDefaultsKey); }
+      catch { status.textContent = '브라우저의 기본값을 초기화하지 못했어요.'; return; }
+      applySearchDefaults(config.defaults);
+      $('reset-search-defaults').hidden = true;
+      status.textContent = '기본값을 초기화했어요.';
+      updateRouteNote();
+      scheduleCache();
+    });
     $('confirm-account-button').addEventListener('click',()=>window.AwardLocal?.confirmLogin(fields.program.value));
     $('open-account-button').addEventListener('click', async () => {
       if(!koreanAirSelected()) { await window.AwardLocal?.open(); return; }
       const button = $('open-account-button'); button.disabled = true;
       $('account-status').textContent = 'Chrome을 열고 있어요.';
-      try { const result = await api('/api/awards/open',{method:'POST',body:JSON.stringify({program:'korean-air'})}); $('account-status').textContent = '대한항공과 스카이팀이 로그인 상태를 함께 사용하는 조회 창을 열었습니다.'; }
+      try {
+        const {browser} = await api('/api/awards/open',{method:'POST',body:JSON.stringify({program:'korean-air'})});
+        $('account-status').textContent = browser?.state === 'restricted'
+          ? '대한항공에서 접속을 제한했어요. 공식 Chrome 창에서 상태를 확인해 주세요.'
+          : '열린 조회용 Chrome에서 대한항공에 로그인한 뒤 마일리지 좌석 조회를 눌러 주세요.';
+      }
       catch(error) { $('account-status').textContent = error.message; }
       finally { button.disabled = false; }
     });
@@ -482,7 +538,9 @@
         if(!fields.returnMonth.value) fields.returnMonth.value = fields.month.value;
         if(config.sourceUrl) { try { const url = new URL(config.sourceUrl); if(url.protocol === 'https:' && url.hostname === 'www.koreanair.com') sourceUrl = url.href; } catch {} }
         for(const link of document.querySelectorAll('.official-link')) link.href = sourceUrl;
-        for(const kind of ['origin','destination']) writeAirport(kind,fields[kind].value.trim().toUpperCase());
+        const savedDefaults = storedSearchDefaults();
+        applySearchDefaults(savedDefaults || {origin:fields.origin.value,destination:fields.destination.value,cabin:fields.cabin.value});
+        $('reset-search-defaults').hidden = !savedDefaults;
         renderProviderInfo(); updateTripControls(); setBusy(false); void loadRoutes(); await readCache();
       } catch(error) { config = null; setBusy(false); setStatus(error.message,'error'); $('results').replaceChildren(placeholder('조회 프로그램이 실행 중인지 확인해 주세요.','프로그램 실행 창을 열어 두고 이 페이지를 새로고침해 주세요.')); }
     }

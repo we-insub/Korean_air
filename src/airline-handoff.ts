@@ -2,6 +2,7 @@ import { chromium, type Browser, type Locator, type Page, type Response } from '
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { CollectionError, SOURCE_URL, validateFutureMonth, validateRoute } from './collector.js';
+import { acceptEssentialCookies } from './koreanair-cookies.js';
 
 export type HandoffCabin = 'all' | 'economy' | 'premium' | 'prestige';
 export interface HandoffSelection {
@@ -160,12 +161,10 @@ function koreanDatePattern(value: string): RegExp {
 async function fillPublicForm(page: Page, selection: HandoffSelection, guard: HandoffAccessGuard): Promise<void> {
   const plan = handoffSelectionPlan(selection);
   await guard.step(() => page.goto(SOURCE_URL, { waitUntil: 'domcontentloaded', timeout: 45_000 }));
-  await guard.step(() => page.locator('#bonusTripTypeLabel_OW').waitFor({ state: 'attached', timeout: 30_000 }));
   guard.stage = 'cookie_consent';
-  const consent = page.getByRole('button', { name: '필수 쿠키만 허용', exact: true });
-  const consentVisible = await guard.step(() => consent.waitFor({ state: 'visible', timeout: 8_000 }).then(() => true).catch(() => false));
-  if (consentVisible) await guard.step(() => consent.click());
+  await guard.step(() => acceptEssentialCookies(page));
   guard.stage = 'trip_type';
+  await guard.step(() => page.locator('#bonusTripTypeLabel_OW').waitFor({ state: 'attached', timeout: 30_000 }));
   await guard.step(() => page.locator(`#bonusTripTypeLabel_${plan.tripSuffix}`).click());
   if (!(await guard.step(() => page.locator(`#bonusTripType_${plan.tripSuffix}`).isChecked()))) {
     throw new CollectionError('STRUCTURE_CHANGED', '대한항공 화면에서 편도·왕복 선택을 확인하지 못했습니다.');
