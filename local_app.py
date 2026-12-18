@@ -73,7 +73,7 @@ CACHE_SECONDS = 12 * 3600
 CABINS = ("economy", "premium", "prestige")
 # "all" is a display choice, not an additional field in the saved calendar.
 CABIN_CHOICES = ("all",) + CABINS
-RESTRICTIONS = {"ACCESS_RESTRICTED", "USER_ACTION_REQUIRED", "LOGIN_REQUIRED"}
+RESTRICTIONS = {"ACCESS_RESTRICTED", "USER_ACTION_REQUIRED"}
 HANDOFF_TIMEOUT_SECONDS = 150
 HANDOFF_STATUS_LIMIT = 8192
 ROUTE_CATALOG_LIMIT = 2 * 1024 * 1024
@@ -203,7 +203,7 @@ def validate_request(raw, today=None):
     params["tripType"] = raw.get("tripType", "ONE_WAY")
     if params["tripType"] not in ("ONE_WAY", "ROUND_TRIP"):
         raise AppError("INVALID_TRIP", "편도 또는 왕복을 선택해 주세요.")
-    params["cabin"] = raw.get("cabin", "prestige")
+    params["cabin"] = raw.get("cabin", "economy")
     if params["cabin"] not in CABIN_CHOICES:
         raise AppError("INVALID_CABIN", "전체, 일반석, 프리미엄석, 비즈니스석 중에서 선택해 주세요.")
     minimum, maximum = month_bounds(today)
@@ -285,6 +285,16 @@ class CalendarStore:
         self.root = Path(root)
         self.directory = self.root / "data" / "local"
         self.block_path = self.directory / "access-restricted.json"
+
+    def is_restricted(self):
+        try:
+            status = json.loads(self.block_path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return False
+        except (OSError, ValueError):
+            return True
+        # Older versions saved a login prompt as a permanent restriction.
+        return not isinstance(status, dict) or status.get("code") != "LOGIN_REQUIRED"
 
     def read(self, leg):
         candidates = [self.directory / (cache_key(leg) + ".json"), self.root / "data" / (cache_key(leg) + ".json")]
@@ -432,6 +442,26 @@ def collect_leg(leg, root=ROOT):
         raise AppError("INVALID_RESULT", "조회 결과가 선택한 노선과 날짜에 맞는지 확인하지 못했어요. 이전에 저장한 결과는 그대로 남아 있어요.")
 
 
+def collect_signed_in_leg(leg, award_service):
+    try:
+        calendar_data = award_service.collect_korean_air_calendar(leg)
+    except SasError as error:
+        messages = {
+            "LOGIN_REQUIRED": "대한항공 로그인·예약 열기를 눌러 조회용 Chrome에서 로그인한 뒤 다시 조회해 주세요.",
+            "ACCESS_RESTRICTED": "대한항공에서 접속을 제한해 조회를 멈췄어요. 저장된 결과가 있다면 그대로 보여드려요.",
+            "USER_ACTION_REQUIRED": "대한항공에서 보안 확인을 요청해 조회를 멈췄어요.",
+            "BUSY": "다른 항공사 조회나 로그인 확인을 진행하고 있어요. 끝난 뒤 다시 눌러 주세요.",
+            "DEPENDENCIES_MISSING": "프로젝트 폴더에서 npm ci를 실행해 조회 도구를 설치해 주세요.",
+            "BROWSER_ERROR": "조회용 Chrome에 연결하지 못했어요. 로그인·예약 열기를 다시 눌러 주세요.",
+            "SEARCH_TIMEOUT": "대한항공 응답을 기다리다 조회를 중단했어요. 이전 결과는 그대로 남아 있어요.",
+        }
+        raise AppError(error.code, messages.get(error.code, "대한항공 좌석 현황을 확인하지 못했어요. 이전 결과는 그대로 남아 있어요."))
+    try:
+        return validate_calendar(calendar_data, leg)
+    except (ValueError, KeyError, TypeError):
+        raise AppError("INVALID_RESULT", "조회 결과가 선택한 노선과 날짜에 맞는지 확인하지 못했어요.")
+
+
 def handoff_error(code="HANDOFF_FAILED"):
     # Never surface child-process messages, URLs, account details, or raw stacks.
     messages = {
@@ -566,7 +596,7 @@ class SearchService:
         self.lock = threading.RLock()
         self.jobs = {}
         self.active = None
-        self.restricted = self.store.block_path.exists()
+        self.restricted = self.store.is_restricted()
 
     def start(self, params):
         with self.lock:
@@ -585,7 +615,7 @@ class SearchService:
         with self.lock:
             if self.active:
                 raise AppError("BUSY", "다른 조회나 자동 입력을 진행하고 있어요. 끝난 뒤 다시 눌러 주세요.", 409)
-            if self.restricted or self.store.block_path.exists():
+            if self.restricted or self.store.is_restricted():
                 raise AppError("ACCESS_RESTRICTED", "접속이 제한되어 지금은 자동 입력을 할 수 없어요. 저장된 결과를 보거나 대한항공 홈페이지에서 확인해 주세요.", 409)
             job_id = uuid.uuid4().hex
             if len(self.jobs) >= 40:
@@ -605,7 +635,7 @@ class SearchService:
 
     def _run_handoff(self, job_id, selection):
         try:
-            if self.restricted or self.store.block_path.exists():
+            if self.restricted or self.store.is_restricted():
                 raise handoff_error("ACCESS_RESTRICTED")
             self.update(job_id, status="running", message="새 Chrome 창에 선택한 조건을 입력하고 있어요.")
             result = self.handoff(selection)
@@ -642,7 +672,7 @@ class SearchService:
                 value = self.store.read(leg)
                 if value is not None and not self.store.stale(value):
                     continue
-                if self.restricted or self.store.block_path.exists():
+                if self.restricted or self.store.is_restricted():
                     raise AppError("ACCESS_RESTRICTED", "접속이 제한되어 지금은 새로 조회할 수 없어요. 이전 결과를 보거나 대한항공 홈페이지에서 확인해 주세요.")
                 self.update(job_id, status="running", progress=round(index / len(legs) * 100),
                             message="%s → %s · %s 마일리지 좌석을 확인하고 있어요." % (leg["origin"], leg["destination"], leg["month"]))
@@ -670,8 +700,8 @@ def app_config():
     minimum, maximum = month_bounds(today)
     default = "2026-11" if minimum <= "2026-11" <= maximum else minimum
     return {"today": today.isoformat(), "minMonth": minimum, "maxMonth": maximum,
-            "defaults": {"origin": "ICN", "destination": "SIN", "month": default, "returnMonth": default,
-                         "cabin": "prestige", "tripType": "ONE_WAY"}, "sourceUrl": SOURCE_URL}
+            "defaults": {"origin": "ICN", "destination": "ZRH", "month": default, "returnMonth": default,
+                         "cabin": "economy", "tripType": "ONE_WAY"}, "sourceUrl": SOURCE_URL}
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -682,6 +712,8 @@ class LocalServer(ThreadingHTTPServer):
         self.sas_store = SasStore(self.service.store.root)
         self.sas_service = SasService(self.service.store.root, self.sas_store)
         self.award_service = AwardService(self.service.store.root, self.sas_service)
+        if service is None:
+            self.service.collector = lambda leg: collect_signed_in_leg(leg, self.award_service)
         super().__init__(address, Handler)
 
 

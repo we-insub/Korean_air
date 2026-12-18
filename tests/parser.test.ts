@@ -113,6 +113,54 @@ describe('observed anonymous calendars for other exact airport pairs', () => {
   });
 });
 
+describe('standalone Korean Air results page', () => {
+  const calendar = (noSeatLabel: string) => {
+    const days = Array.from({ length: 28 }, (_, index) => {
+      const day = index + 1;
+      const date = String(day).padStart(2, '0');
+      return `<td id="day_${day}" role="button" ${day === 1 ? 'class="-no-seat" aria-disabled="true"' : ''}>
+        <span class="ui-flexible-date__cell-date" aria-hidden="true">${date}</span>
+        <div class="ui-flexible-date__icon-box">${day === 1
+          ? `<kds-icon type="-no-seat-disabled"></kds-icon><span class="_hidden">${noSeatLabel}</span>`
+          : '<ul class="ui-flexible-date__icon-group"><li>일반석 보너스</li><li></li><li>프레스티지석 좌석승급</li></ul>'
+        }</div></td>`;
+    });
+    return `<div id="bonusCalendarTableWrapEl"><table class="ui-flexible-date__table">
+      <tbody><tr><td aria-hidden="true"></td>${days.join('')}</tr></tbody></table></div>`;
+  };
+
+  it('reads every day, including verified empty days and markers separated by icon placeholders', () => {
+    const result = parseCalendarHtml(calendar('좌석 없음'), { ...options, month: '2027-02' }, 'page');
+    expect(result.dates).toHaveLength(28);
+    expect(result.dates[0]).toMatchObject({ date: '2027-02-01', economyAward: false, prestigeUpgrade: false });
+    expect(result.dates[1]).toMatchObject({ date: '2027-02-02', economyAward: true, prestigeAward: false, prestigeUpgrade: true });
+  });
+
+  it('rejects an unrecognized label in a disabled day cell', () => {
+    expect(() => parseCalendarHtml(calendar('확인 중'), { ...options, month: '2027-02' }, 'page'))
+      .toThrow('STRUCTURE_CHANGED');
+  });
+
+  it('retains Economy awards when other dates have no scheduled flight', () => {
+    const html = calendar('운항편 없음').replace('class="-no-seat"', 'class="-disabled"')
+      .replace('type="-no-seat-disabled"', 'type="-disabled"');
+    const { dates } = parseCalendarHtml(html, { ...options, month: '2027-02' }, 'page');
+    expect(dates[0]).toMatchObject({ operatingStatus: 'NOT_OPERATED', economyAward: false });
+    expect(dates[1]).toMatchObject({ operatingStatus: 'OPERATED', economyAward: true });
+    expect(() => parseCalendarHtml(html.replace('aria-disabled="true"', ''), { ...options, month: '2027-02' }, 'page'))
+      .toThrow('STRUCTURE_CHANGED');
+  });
+
+  it.each(['-no-seat-disabled', '-disabled'])('rejects a %s icon without a label alongside an award marker', (icon) => {
+    const html = calendar('좌석 없음').replace(
+      '<ul class="ui-flexible-date__icon-group">',
+      `<kds-icon type="${icon}"></kds-icon><ul class="ui-flexible-date__icon-group">`,
+    );
+    expect(() => parseCalendarHtml(html, { ...options, month: '2027-02' }, 'page'))
+      .toThrow('STRUCTURE_CHANGED');
+  });
+});
+
 describe('synthetic structural and marker defenses', () => {
   it.each(['2027-4', '2027-00', '2027-13', '2027-02-01', '0000-04', 'not-a-month'])(
     'rejects invalid requested month %s', (month) => {

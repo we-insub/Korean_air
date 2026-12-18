@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CollectionError, validateFutureMonth, validateRoute } from '../src/collector.js';
+import { CollectionError, parseSourceUpdatedAt, validateFutureMonth, validateRoute } from '../src/collector.js';
 
 describe('bounded public collection input', () => {
   it('accepts a reversed airport pair without hardcoding ICN as the departure', () => {
@@ -19,6 +19,15 @@ describe('bounded public collection input', () => {
     expect(() => validateFutureMonth('2026-09', now)).toThrow(CollectionError);
     expect(() => validateFutureMonth('2027-09', now)).toThrow(CollectionError);
     expect(() => validateFutureMonth('2026-11', now)).not.toThrow();
+  });
+});
+
+describe('Korean Air source timestamp', () => {
+  it.each([
+    '좌석 상황은 대한민국 시간(2026년 12월 19일 01:30) 기준',
+    '좌석 현황은 한국 시간 2026년 12월 19일 01:30 기준 정보로 실시간 현황이 아닙니다.',
+  ])('reads the displayed update time from %s', (text) => {
+    expect(parseSourceUpdatedAt(text)).toBe('2026-12-19T01:30:00+09:00');
   });
 });
 

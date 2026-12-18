@@ -98,7 +98,7 @@ class RequestValidationTests(unittest.TestCase):
         params = app.validate_request(dict(PARAMS, cabin="all"), TODAY)
         self.assertEqual(params, dict(PARAMS, cabin="all"))
         without_cabin = {key: value for key, value in PARAMS.items() if key != "cabin"}
-        self.assertEqual(app.validate_request(without_cabin, TODAY)["cabin"], "prestige")
+        self.assertEqual(app.validate_request(without_cabin, TODAY)["cabin"], "economy")
         self.assertNotIn("all", app.CABINS)
 
     def test_rejects_invalid_inputs_before_collection(self):
@@ -461,6 +461,18 @@ class TemporaryStoreTests(unittest.TestCase):
                 third = await_job(restarted, restarted.start(PARAMS))
                 self.assertEqual(third["error"]["code"], "ACCESS_RESTRICTED")
                 collector.assert_called_once_with(self.leg)
+
+    def test_login_can_be_retried_without_clearing_a_legacy_login_marker(self):
+        self.store.write_json(self.store.block_path, {"code": "LOGIN_REQUIRED"})
+        collector = mock.Mock(side_effect=[
+            app.AppError("LOGIN_REQUIRED", "sign in"), synthetic_calendar(self.leg),
+        ])
+        service = app.SearchService(self.store, collector)
+        first = await_job(service, service.start(PARAMS))
+        self.assertEqual(first["error"]["code"], "LOGIN_REQUIRED")
+        second = await_job(service, service.start(PARAMS))
+        self.assertEqual(second["status"], "complete")
+        self.assertEqual(collector.call_count, 2)
 
     def test_restriction_on_outbound_does_not_attempt_inbound(self):
         collector = mock.Mock(side_effect=app.AppError("ACCESS_RESTRICTED", "synthetic restriction"))

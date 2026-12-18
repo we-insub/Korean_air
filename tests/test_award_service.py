@@ -95,11 +95,25 @@ class LoginConfirmationTests(unittest.TestCase):
         self.assertTrue(service.confirm_login('sas-eurobonus')['browser']['authenticated'])
         sas.worker.call.assert_called_once_with('confirm-login',timeout=75,program='sas-eurobonus')
         self.assertEqual(service.confirm_login('korean-air')['browser']['state'],'login_required')
-        service.worker.call.assert_called_once_with('confirm-login',timeout=75,program='korean-air')
+        service.worker.call.assert_called_once_with('confirm-login',timeout=90,program='korean-air')
         self.assertEqual(service.jobs,{})
         service.thread=Mock()
         service.thread.is_alive.return_value=True
         with self.assertRaisesRegex(SasError,'BUSY'):service.confirm_login('sas-eurobonus')
+
+    def test_korean_air_calendar_uses_the_login_worker(self):
+        service = AwardService('.', SimpleNamespace())
+        service.worker = Mock()
+        service.worker.call.side_effect = [
+            {'state': 'ready'}, {'status': 'complete', 'calendar': {'month': '2027-01'}},
+        ]
+        service.open('korean-air')
+        leg = {'origin': 'ICN', 'destination': 'SIN', 'month': '2027-01'}
+        self.assertEqual(service.collect_korean_air_calendar(leg), {'month': '2027-01'})
+        calls = service.worker.call.call_args_list
+        self.assertEqual(calls[0].args, ('open',))
+        self.assertEqual(calls[1].args, ('collect-calendar', leg))
+        self.assertEqual([call.kwargs['program'] for call in calls], ['korean-air', 'korean-air'])
 
 class SasMonthFailureTests(ProgressTests):
     def test_stream_failure_preserves_finished_dates_and_does_not_mark_rest_empty(self):
